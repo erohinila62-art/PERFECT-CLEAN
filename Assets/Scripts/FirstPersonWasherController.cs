@@ -130,23 +130,31 @@ public class FirstPersonWasherController : MonoBehaviour
         }
     }
 
-    private void CleanTarget()
+    
+private void CleanTarget()
+{
+    if (playerCamera == null)
+        return;
+
+    Ray ray = new Ray(
+        playerCamera.transform.position,
+        playerCamera.transform.forward
+    );
+
+    if (Physics.Raycast(ray, out RaycastHit hit, range))
     {
-        if (playerCamera == null)
-            return;
+        CleanableSurface surface =
+            hit.collider.GetComponent<CleanableSurface>();
 
-        Ray ray = new Ray(
-            playerCamera.transform.position,
-            playerCamera.transform.forward
-        );
-
-        if (Physics.Raycast(ray, out RaycastHit hit, range))
+        if (surface != null)
         {
-            CleanableSurface surface =
-                hit.collider.GetComponent<CleanableSurface>();
+            surface.ApplyWater(hit.point);
 
-            if (surface != null)
-                surface.ApplyWater(hit.point);
+            CleaningTexture texture =
+                hit.collider.GetComponent<CleaningTexture>();
+
+            if (texture != null)
+                texture.CleanAt(hit.point);
         }
     }
 }
