@@ -12,7 +12,6 @@ public class CleanableSurface : MonoBehaviour
 
     private bool[,] cleaned;
     private int cleanedCells;
-
     private Bounds localBounds;
 
     private void Awake()
@@ -36,13 +35,27 @@ public class CleanableSurface : MonoBehaviour
         }
         else
         {
-            Debug.LogError("CleanableSurface: missing surface bounds!");
+            Debug.LogError(
+                "CleanableSurface: use MeshFilter or BoxCollider!"
+            );
+
+            enabled = false;
         }
     }
 
     public void ApplyWater(Vector3 worldPoint)
     {
-        Vector3 local = transform.InverseTransformPoint(worldPoint);
+        if (!enabled)
+            return;
+
+        Vector3 local =
+            transform.InverseTransformPoint(worldPoint);
+
+        if (local.x < localBounds.min.x ||
+            local.x > localBounds.max.x ||
+            local.z < localBounds.min.z ||
+            local.z > localBounds.max.z)
+            return;
 
         float nx = Mathf.InverseLerp(
             localBounds.min.x,
@@ -55,14 +68,6 @@ public class CleanableSurface : MonoBehaviour
             localBounds.max.z,
             local.z
         );
-
-        if (local.x < localBounds.min.x ||
-            local.x > localBounds.max.x ||
-            local.z < localBounds.min.z ||
-            local.z > localBounds.max.z)
-        {
-            return;
-        }
 
         int x = Mathf.Clamp(
             Mathf.FloorToInt(nx * gridResolution),
@@ -80,7 +85,8 @@ public class CleanableSurface : MonoBehaviour
         cleaned[x, y] = true;
         cleanedCells++;
 
-        cleanProgress = (float)cleanedCells /
+        cleanProgress =
+            (float)cleanedCells /
             (gridResolution * gridResolution);
     }
 
