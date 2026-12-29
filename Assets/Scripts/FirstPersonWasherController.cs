@@ -131,6 +131,7 @@ public class FirstPersonWasherController : MonoBehaviour
     }
 
     
+
 private void CleanTarget()
 {
     if (playerCamera == null)
@@ -147,14 +148,12 @@ private void CleanTarget()
             hit.collider.GetComponent<CleanableSurface>();
 
         if (surface != null)
-        {
             surface.ApplyWater(hit.point);
 
-            CleaningTexture texture =
-                hit.collider.GetComponent<CleaningTexture>();
+        CleaningTexture texture =
+            hit.collider.GetComponent<CleaningTexture>();
 
-            if (texture != null)
-                texture.CleanAt(hit.point);
-        }
+        if (texture != null)
+            texture.CleanAt(hit.textureCoord);
     }
 }
