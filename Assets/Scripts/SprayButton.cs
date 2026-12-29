@@ -4,8 +4,7 @@ using UnityEngine.EventSystems;
 
 public class SprayButton : MonoBehaviour,
     IPointerDownHandler,
-    IPointerUpHandler,
-    IPointerExitHandler
+    IPointerUpHandler
 {
     public bool IsPressed { get; private set; }
 
@@ -15,11 +14,6 @@ public class SprayButton : MonoBehaviour,
     }
 
     public void OnPointerUp(PointerEventData eventData)
-    {
-        IsPressed = false;
-    }
-
-    public void OnPointerExit(PointerEventData eventData)
     {
         IsPressed = false;
     }
