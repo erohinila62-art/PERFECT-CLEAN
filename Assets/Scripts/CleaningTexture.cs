@@ -9,12 +9,24 @@ public class CleaningTexture : MonoBehaviour
 
     private Texture2D cleaningMask;
     private Color32[] pixels;
-
     private Renderer surfaceRenderer;
+
+    private static readonly int CleaningMaskID =
+        Shader.PropertyToID("_CleaningMask");
 
     private void Awake()
     {
         surfaceRenderer = GetComponent<Renderer>();
+
+        if (surfaceRenderer == null)
+        {
+            Debug.LogError("CleaningTexture: Renderer not found!");
+            enabled = false;
+            return;
+        }
+
+        textureSize = Mathf.Max(32, textureSize);
+        brushRadius = Mathf.Clamp(brushRadius, 1, textureSize / 4);
 
         cleaningMask = new Texture2D(
             textureSize,
@@ -34,24 +46,19 @@ public class CleaningTexture : MonoBehaviour
         cleaningMask.SetPixels32(pixels);
         cleaningMask.Apply();
 
-        if (surfaceRenderer != null)
-        {
-            surfaceRenderer.material.SetTexture(
-                "_CleaningMask",
-                cleaningMask
-            );
-        }
+        surfaceRenderer.material.SetTexture(
+            CleaningMaskID,
+            cleaningMask
+        );
     }
 
-    public void CleanAt(Vector3 worldPoint)
+    public void CleanAt(Vector2 uv)
     {
-        Vector3 local = transform.InverseTransformPoint(worldPoint);
+        if (cleaningMask == null)
+            return;
 
-        float u = local.x + 0.5f;
-        float v = local.z + 0.5f;
-
-        int centerX = Mathf.RoundToInt(u * textureSize);
-        int centerY = Mathf.RoundToInt(v * textureSize);
+        int centerX = Mathf.RoundToInt(uv.x * (textureSize - 1));
+        int centerY = Mathf.RoundToInt(uv.y * (textureSize - 1));
 
         for (int y = -brushRadius; y <= brushRadius; y++)
         {
@@ -74,5 +81,11 @@ public class CleaningTexture : MonoBehaviour
 
         cleaningMask.SetPixels32(pixels);
         cleaningMask.Apply();
+    }
+
+    private void OnDestroy()
+    {
+        if (cleaningMask != null)
+            Destroy(cleaningMask);
     }
 }
